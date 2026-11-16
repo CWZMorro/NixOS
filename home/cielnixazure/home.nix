@@ -33,6 +33,7 @@
     modrinth-app
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.morro-noctalia
     blender
+    davinci-resolve
     blockbench
     tigervnc
     osu-lazer-bin
@@ -164,6 +165,13 @@
   };
 
   programs.omp.enable = true;
+
+  # OBS
+  programs.obs-studio = {
+    enable = true;
+    package = pkgs.obs-studio.override { cudaSupport = true; };
+    plugins = with pkgs.obs-studio-plugins; [ obs-pipewire-audio-capture ];
+  };
 
   programs.yazi = {
     enable = true;
