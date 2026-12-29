@@ -41,13 +41,36 @@
   };
   nixpkgs.config.allowUnfree = true;
 
-  hardware.graphics.enable = true;
+  hardware.graphics = {
+    enable = true;
+    extraPackages = with pkgs; [
+      nvidia-vaapi-driver
+    ];
+  };
+  environment.sessionVariables = {
+    LIBVA_DRIVER_NAME = "nvidia";
+    NVD_BACKEND = "direct";
+  };
   services.xserver.videoDrivers = [ "nvidia" ];
   hardware.nvidia = {
     modesetting.enable = true;
     powerManagement.enable = true;
     open = true;
     nvidiaSettings = true;
+    # Workaround for NVIDIA/open-gpu-kernel-modules#1540 (CachyOS#2249 / PR#1542).
+    # Remove once nixpkgs ships a fixed 620.x+ open module (NixOS/nixpkgs#602703).
+    package =
+      let
+        base = config.boot.kernelPackages.nvidiaPackages.stable;
+      in
+      base
+      // {
+        open = base.open.overrideAttrs (old: {
+          patches = (old.patches or [ ]) ++ [
+            ./nvidia-open-620-dma-mapping-fix.patch
+          ];
+        });
+      };
   };
 
   # Enable GNOME Keyring
@@ -134,6 +157,16 @@
   # Enable touchpad support (enabled default in most desktopManager).
   # services.libinput.enable = true;
 
+  # Disable libinput software button debouncing for the Razer DeathAdder Essential (1532:006e)
+  environment.etc."libinput/local-overrides.quirks".text = ''
+    [Razer DeathAdder Essential Disable Debounce]
+    MatchUdevType=mouse
+    MatchBus=usb
+    MatchVendor=0x1532
+    MatchProduct=0x006E
+    ModelBouncingKeys=1
+  '';
+
   # Define a user account. Don't forget to set a password with ‘passwd’.
   users.users.cielnixazure = {
     isNormalUser = true;
@@ -151,6 +184,8 @@
 
   programs.firefox.enable = true;
   programs.niri.enable = true;
+  programs.steam.enable = true;
+  programs.steam.extraCompatPackages = [ inputs.proton-cachyos.packages.x86_64-linux.default ];
 
   # Enable Thunar file manager
   programs.thunar = {
@@ -171,7 +206,25 @@
     asusctl # CLI tool to control battery
     libsecret # Secret service library
     gparted # Fate mod: partition editor, for the partition plan
-    inputs.twintail.packages.${pkgs.stdenv.hostPlatform.system}.default # Twintail Launcher
+    # XXMI runs outside SteamRT and needs Wine's X11 and font libraries in the launcher FHS.
+    # Use XRandR on Xwayland: enabling XF86VidMode aborts this Proton helper.
+    (inputs.twintail.packages.${pkgs.stdenv.hostPlatform.system}.default.override (old: {
+      targetPkgs = p:
+        old.targetPkgs p
+        ++ (with p; [
+          libx11
+          libxext
+          libxrandr
+          libxcursor
+          libxi
+          libxinerama
+          libxfixes
+          libxrender
+          libxcomposite
+          freetype
+          fontconfig
+        ]);
+    }))
   ];
 
   # Some programs need SUID wrappers, can be configured further or are
