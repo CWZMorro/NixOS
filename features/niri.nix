@@ -3,7 +3,7 @@
   # Niri config
   xdg.configFile."niri/config.kdl".text = ''
     spawn-at-startup "xwayland-satellite"
-    spawn-at-startup "noctalia-shell"
+    spawn-at-startup "noctalia"
     spawn-at-startup "dunst"
     // spawn-at-startup "nm-applet"
 
@@ -119,6 +119,11 @@
       Mod+WheelScrollUp cooldown-ms=150 { focus-workspace-up; }
       Mod+WheelScrollRight { focus-column-right; }
       Mod+WheelScrollLeft { focus-column-left; }
+    }
+
+    window-rule {
+      match title="^Genshin Impact$"
+      open-fullscreen true
     }
   '';
 }

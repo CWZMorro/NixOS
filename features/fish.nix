@@ -148,6 +148,9 @@
 
       # fuzzy finder
       fzf --fish | source
+
+      # antigravity
+      fish_add_path ~/.local/bin
     '';
   };
 }

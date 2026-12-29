@@ -22,7 +22,6 @@
   home.packages = with pkgs; [
     # GUI Apps
     xwayland-satellite # needed for x11 apps
-    vesktop
     # Run natively on Wayland so xwayland-satellite doesn't draw a title bar
     (symlinkJoin {
       name = "spotify";
@@ -31,6 +30,7 @@
       postBuild = "wrapProgram $out/bin/spotify --set NIXOS_OZONE_WL 1";
     })
     modrinth-app
+    lunar-client
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.morro-noctalia
     blender
     davinci-resolve
@@ -38,6 +38,7 @@
     tigervnc
     osu-lazer-bin
     chromium
+    discord
 
     # Text Editors / IDEs
     vscode
@@ -93,6 +94,7 @@
     nodejs_24
     jdk25
     python3
+    gnumake
 
     # Package managers
     pnpm
