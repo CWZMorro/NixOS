@@ -29,7 +29,10 @@
       nativeBuildInputs = [ makeWrapper ];
       postBuild = "wrapProgram $out/bin/spotify --set NIXOS_OZONE_WL 1";
     })
-    modrinth-app
+    (import inputs.nixpkgs-modrinth {
+      system = pkgs.stdenv.hostPlatform.system;
+      config.allowUnfree = true;
+    }).modrinth-app
     lunar-client
     inputs.self.packages.${pkgs.stdenv.hostPlatform.system}.morro-noctalia
     blender
@@ -39,6 +42,7 @@
     osu-lazer-bin
     chromium
     discord
+    mumble
 
     # Text Editors / IDEs
     vscode

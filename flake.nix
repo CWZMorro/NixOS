@@ -2,6 +2,8 @@
   description = "NixOS Flake";
   inputs = {
     nixpkgs.url = "github:nixos/nixpkgs/nixos-unstable";
+    # Pinned to the last nixpkgs rev with working modrinth-app 0.24.0 (0.25.0 fails on turbo box_patterns)
+    nixpkgs-modrinth.url = "github:nixos/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6";
     nixpkgs-vesktop.url = "github:nixos/nixpkgs/nixos-unstable";
 
     flake-parts.url = "github:hercules-ci/flake-parts";
