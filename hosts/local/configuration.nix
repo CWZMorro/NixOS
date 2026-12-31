@@ -157,13 +157,11 @@
   # Enable touchpad support (enabled default in most desktopManager).
   # services.libinput.enable = true;
 
-  # Disable libinput software button debouncing for the Razer DeathAdder Essential (1532:006e)
+  # Disable libinput software button debouncing for all mice
   environment.etc."libinput/local-overrides.quirks".text = ''
-    [Razer DeathAdder Essential Disable Debounce]
+    [Disable Debounce For All Mice]
     MatchUdevType=mouse
-    MatchBus=usb
-    MatchVendor=0x1532
-    MatchProduct=0x006E
+    MatchName=*
     ModelBouncingKeys=1
   '';
 
